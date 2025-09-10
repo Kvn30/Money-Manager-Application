@@ -1,0 +1,24 @@
+# Use full Java 21 JDK (not Alpine) to avoid Maven build issues
+FROM eclipse-temurin:21-jdk
+
+# Set working directory
+WORKDIR /app
+
+# Copy Maven wrapper and pom.xml
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+
+# Copy source code
+COPY src ./src
+
+# Make Maven wrapper executable
+RUN chmod +x mvnw
+
+# Build the project using Maven wrapper, skip tests
+RUN ./mvnw clean package -DskipTests
+
+# Expose the port (Render will assign $PORT)
+EXPOSE 8095
+
+# Run the Spring Boot application
+CMD ["java", "-Dserver.port=$PORT", "-Dspring.profiles.active=prod", "-jar", "target/*.jar"]
